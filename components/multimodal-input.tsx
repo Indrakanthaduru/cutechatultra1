@@ -243,21 +243,22 @@ function PureMultimodalInput({
         return;
       }
 
-      const imageItems = Array.from(items).filter((item) =>
-        item.type.startsWith("image/")
+      const fileItems = Array.from(items).filter(
+        (item) =>
+          item.type.startsWith("image/") || item.type === "application/pdf"
       );
 
-      if (imageItems.length === 0) {
+      if (fileItems.length === 0) {
         return;
       }
 
-      // Prevent default paste behavior for images
+      // Prevent default paste behavior for files
       event.preventDefault();
 
-      setUploadQueue((prev) => [...prev, "Pasted image"]);
+      setUploadQueue((prev) => [...prev, ...fileItems.map(item => item.type === 'application/pdf' ? 'Pasted PDF' : 'Pasted image')]);
 
       try {
-        const uploadPromises = imageItems
+        const uploadPromises = fileItems
           .map((item) => item.getAsFile())
           .filter((file): file is File => file !== null)
           .map((file) => uploadFile(file));
@@ -275,8 +276,8 @@ function PureMultimodalInput({
           ...(successfullyUploadedAttachments as Attachment[]),
         ]);
       } catch (error) {
-        console.error("Error uploading pasted images:", error);
-        toast.error("Failed to upload pasted image(s)");
+        console.error("Error uploading pasted files:", error);
+        toast.error("Failed to upload pasted file(s)");
       } finally {
         setUploadQueue([]);
       }
